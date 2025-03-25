@@ -28,9 +28,11 @@
  */
 package bdv.util;
 
+import bdv.tools.links.ResourceManager;
 import bdv.ui.UIUtils;
 import bdv.ui.appearance.AppearanceManager;
 import bdv.ui.keymap.KeymapManager;
+import bdv.ui.links.LinkSettingsManager;
 import bdv.viewer.AbstractViewerPanel;
 import bdv.viewer.ViewerStateChange;
 import java.awt.event.WindowEvent;
@@ -114,6 +116,18 @@ public class BdvHandleFrame extends BdvHandle
 	}
 
 	@Override
+	public LinkSettingsManager getLinkSettingsManager()
+	{
+		return bdv.getLinkSettingsManager();
+	}
+
+	@Override
+	public ResourceManager getResourceManager()
+	{
+		return bdvOptions.values.getResourceManager();
+	}
+
+	@Override
 	public InputActionBindings getKeybindings()
 	{
 		return bdv.getViewerFrame().getKeybindings();
@@ -184,6 +198,8 @@ public class BdvHandleFrame extends BdvHandle
 				.inputTriggerConfig( values.getInputTriggerConfig() )
 				.keymapManager( values.getKeymapManager() )
 				.appearanceManager( values.getAppearanceManager() )
+				.linkSettingsManager( values.getLinkSettingsManager() )
+				.resourceManager( values.getResourceManager() )
 				.frameTitle( bdv.getViewerFrame().getTitle() );
 	}
 }
