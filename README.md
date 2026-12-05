@@ -12,7 +12,7 @@ See https://imagej.net/plugins/bdv for (somewhat out-dated) user documentation.
 BigDataViewer is designed to be re-used as a visualization component in other software (besides being a stand-alone Fiji plugin).
 Examples include [ABBA](https://abba-documentation.readthedocs.io), [BigStitcher](https://imagej.net/plugins/bigstitcher), [BigWarp](https://imagej.net/plugins/bigwarp), [Labkit](https://imagej.net/plugins/labkit), [MaMuT](https://imagej.net/plugins/mamut), [Mastodon](https://imagej.net/plugins/mastodon), [MoBIE](https://mobie.github.io), [Paintera](https://github.com/saalfeldlab/paintera).
 
-## Rendering during navigation
+# Rendering during navigation
 
 BDV requests a repaint as the view transform changes, including while zoom
 keys repeat. It can start fetching data for an intermediate view before the
@@ -23,9 +23,15 @@ The renderer first draws an image at a reduced screen resolution and refines
 it when the view stays put. Each pass picks a source mipmap level based on
 its screen transform. For volatile sources it can also use coarser data
 while finer data is loading. Cached-cell prefetching requests cells that
-intersect the current view for that pass. Requests from earlier frames may
-remain available for prefetching, so moving through several views can load
-data beyond the final view.
+intersect the current view for that pass. Requests from earlier frames can move
+to a bounded prefetch queue, which is used when the current frame has no
+queued requests. Moving through several views can therefore load data
+beyond the final view.
+
+Applications embedding BDV can adjust rendering with
+[`ViewerOptions`](src/main/java/bdv/viewer/ViewerOptions.java), including
+`targetRenderNanos` and `numRenderingThreads`. Fetching threads are configured
+by the image loader.
 
 # vistools
 
