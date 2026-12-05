@@ -571,6 +571,8 @@ public class BigDataViewer
 		{
 			private boolean renderingStopped;
 
+			private boolean closed;
+
 			@Override
 			public void windowClosing( final WindowEvent e )
 			{
@@ -581,6 +583,9 @@ public class BigDataViewer
 			@Override
 			public void windowClosed( final WindowEvent e )
 			{
+				if ( closed )
+					return;
+				closed = true;
 				try
 				{
 					if ( !renderingStopped )
