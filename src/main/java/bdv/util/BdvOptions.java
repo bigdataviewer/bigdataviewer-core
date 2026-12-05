@@ -28,6 +28,8 @@
  */
 package bdv.util;
 
+import java.awt.Point;
+
 import bdv.TransformEventHandler2D;
 import bdv.TransformEventHandler3D;
 import bdv.TransformEventHandlerFactory;
@@ -217,6 +219,20 @@ public class BdvOptions
 	}
 
 	/**
+	 * Set the screen position of a new viewer window before it is shown.
+	 * By default, the window manager chooses the position.
+	 *
+	 * @param x horizontal screen coordinate
+	 * @param y vertical screen coordinate
+	 * @return this options instance
+	 */
+	public BdvOptions framePosition( final int x, final int y )
+	{
+		values.framePosition = new Point( x, y );
+		return this;
+	}
+
+	/**
 	 * Set the transform of the {@link BdvSource} to be created to account for
 	 * the given calibration (scaling of the source axes).
 	 *
@@ -308,6 +324,8 @@ public class BdvOptions
 
 		private String frameTitle = "BigDataViewer";
 
+		private Point framePosition;
+
 		private boolean is2D = false;
 
 		private AxisOrder axisOrder = AxisOrder.DEFAULT;
@@ -336,6 +354,8 @@ public class BdvOptions
 					.frameTitle( frameTitle )
 					.axisOrder( axisOrder )
 					.addTo( addTo );
+			if ( framePosition != null )
+				o.framePosition( framePosition.x, framePosition.y );
 			if ( is2D() )
 				o.is2D();
 			return o;
@@ -367,6 +387,11 @@ public class BdvOptions
 		public String getFrameTitle()
 		{
 			return frameTitle;
+		}
+
+		public Point getFramePosition()
+		{
+			return framePosition == null ? null : new Point( framePosition );
 		}
 
 		public boolean is2D()
