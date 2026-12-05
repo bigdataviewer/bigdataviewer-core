@@ -12,6 +12,21 @@ See https://imagej.net/plugins/bdv for (somewhat out-dated) user documentation.
 BigDataViewer is designed to be re-used as a visualization component in other software (besides being a stand-alone Fiji plugin).
 Examples include [ABBA](https://abba-documentation.readthedocs.io), [BigStitcher](https://imagej.net/plugins/bigstitcher), [BigWarp](https://imagej.net/plugins/bigwarp), [Labkit](https://imagej.net/plugins/labkit), [MaMuT](https://imagej.net/plugins/mamut), [Mastodon](https://imagej.net/plugins/mastodon), [MoBIE](https://mobie.github.io), [Paintera](https://github.com/saalfeldlab/paintera).
 
+## Rendering during navigation
+
+BDV requests a repaint as the view transform changes, including while zoom
+keys repeat. It can start fetching data for an intermediate view before the
+key is released. Repaint requests can replace pending work, so a zoom gesture
+does not require every intermediate view or mipmap level to finish.
+
+The renderer first draws an image at a reduced screen resolution and refines
+it when the view stays put. Each pass picks a source mipmap level based on
+its screen transform. For volatile sources it can also use coarser data
+while finer data is loading. Cached-cell prefetching requests cells that
+intersect the current view for that pass. Requests from earlier frames may
+remain available for prefetching, so moving through several views can load
+data beyond the final view.
+
 # vistools
 
 The best entry point for using BDV in your own project is the [BdvFunctions](https://github.com/bigdataviewer/bigdataviewer-core/blob/master/src/main/java/bdv/util/BdvFunctions.java) class.
