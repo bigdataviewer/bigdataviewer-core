@@ -48,6 +48,7 @@ import javax.swing.JComponent;
 import org.scijava.listeners.Listeners;
 
 import bdv.TransformEventHandler;
+import bdv.util.Prefs;
 
 /*
  * A {@link JComponent} that uses {@link OverlayRenderer OverlayRenderers}
@@ -209,7 +210,7 @@ public class InteractiveDisplayCanvas extends JComponent implements InteractiveD
 	@Override
 	public void paintComponent( final Graphics g )
 	{
-		g.setColor( Color.BLACK );
+		g.setColor( new Color( Prefs.canvasBackgroundColor() ) );
 		g.fillRect( 0, 0, getWidth(), getHeight() );
 		overlayRenderers.list.forEach( r -> r.drawOverlays( g ) );
 	}

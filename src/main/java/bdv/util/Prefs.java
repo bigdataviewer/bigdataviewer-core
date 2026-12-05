@@ -73,6 +73,16 @@ public class Prefs
 		return getInstance().scaleBarBgColor;
 	}
 
+	/**
+	 * Return the opaque RGB color under the rendered sources. Set
+	 * {@code canvas-background-color} in {@code bigdataviewer.properties},
+	 * for example {@code 0xffffff} for white.
+	 */
+	public static int canvasBackgroundColor()
+	{
+		return getInstance().canvasBackgroundColor;
+	}
+
 	public static void showScaleBar( final boolean show )
 	{
 		getInstance().showScaleBar = show;
@@ -108,6 +118,15 @@ public class Prefs
 		getInstance().scaleBarBgColor = color;
 	}
 
+	/**
+	 * Set the canvas RGB color. It shows through transparent or unpainted
+	 * areas. Opaque pixels from a source or projector cover the background.
+	 */
+	public static void canvasBackgroundColor( final int color )
+	{
+		getInstance().canvasBackgroundColor = color;
+	}
+
 	private static Prefs instance;
 
 	public static Prefs getInstance()
@@ -132,6 +151,7 @@ public class Prefs
 	private static final String SHOW_SCALE_BAR_IN_MOVIE = "show-scale-bar-in-movie";
 	private static final String SCALE_BAR_COLOR = "scale-bar-color";
 	private static final String SCALE_BAR_BG_COLOR = "scale-bar-bg-color";
+	private static final String CANVAS_BACKGROUND_COLOR = "canvas-background-color";
 
 	private boolean showScaleBar;
 	private boolean showMultibox;
@@ -140,6 +160,7 @@ public class Prefs
 	private boolean showScaleBarInMovie;
 	private int scaleBarColor;
 	private int scaleBarBgColor;
+	private int canvasBackgroundColor;
 
 	private Prefs( final Properties p )
 	{
@@ -150,6 +171,7 @@ public class Prefs
 		showScaleBarInMovie = getBoolean( p, SHOW_SCALE_BAR_IN_MOVIE, false );
 		scaleBarColor = getInt( p, SCALE_BAR_COLOR, 0xffffffff );
 		scaleBarBgColor = getInt( p, SCALE_BAR_BG_COLOR, 0x88000000 );
+		canvasBackgroundColor = getInt( p, CANVAS_BACKGROUND_COLOR, 0x000000 );
 	}
 
 	private boolean getBoolean( final Properties p, final String key, final boolean defaultValue )
@@ -244,6 +266,7 @@ public class Prefs
 		properties.put( SHOW_SCALE_BAR_IN_MOVIE, "" + prefs.showScaleBarInMovie );
 		properties.put( SCALE_BAR_COLOR, "" + prefs.scaleBarColor );
 		properties.put( SCALE_BAR_BG_COLOR, "" + prefs.scaleBarBgColor );
+		properties.put( CANVAS_BACKGROUND_COLOR, "" + prefs.canvasBackgroundColor );
 		return properties;
 	}
 
