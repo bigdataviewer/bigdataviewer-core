@@ -120,7 +120,8 @@ public class Prefs
 
 	/**
 	 * Set the canvas RGB color. It shows through transparent or unpainted
-	 * areas. Opaque pixels from a source or projector cover the background.
+	 * areas, such as pixels outside a source under alpha-weighted average
+	 * blending. Opaque pixels from a source or projector cover the background.
 	 */
 	public static void canvasBackgroundColor( final int color )
 	{
