@@ -38,6 +38,8 @@ import bdv.viewer.ViewerState;
 import bdv.ui.appearance.AppearanceManager;
 import bdv.ui.appearance.AppearanceSettingsPage;
 import dev.dirs.ProjectDirectories;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileWriter;
@@ -75,6 +77,7 @@ import org.scijava.ui.behaviour.io.yaml.YamlConfigIO;
 import bdv.cache.CacheControl;
 import bdv.export.ProgressWriter;
 import bdv.export.ProgressWriterConsole;
+import bdv.img.hdf5.Hdf5ImageLoader;
 import bdv.spimdata.SpimDataMinimal;
 import bdv.spimdata.WrapBasicImgLoader;
 import bdv.spimdata.XmlIoSpimDataMinimal;
@@ -524,6 +527,16 @@ public class BigDataViewer
 
 	public static BigDataViewer open( final AbstractSpimData< ? > spimData, final String windowTitle, final ProgressWriter progressWriter, final ViewerOptions options )
 	{
+		return open( spimData, windowTitle, progressWriter, options, false );
+	}
+
+	private static BigDataViewer open(
+			final AbstractSpimData< ? > spimData,
+			final String windowTitle,
+			final ProgressWriter progressWriter,
+			final ViewerOptions options,
+			final boolean ownsImageLoader )
+	{
 		if ( WrapBasicImgLoader.wrapImgLoaderIfNecessary( spimData ) )
 		{
 			System.err.println( "WARNING:\nOpening <SpimData> dataset that is not suited for interactive browsing.\nConsider resaving as HDF5 for better performance." );
@@ -541,15 +554,50 @@ public class BigDataViewer
 
 		WrapBasicImgLoader.removeWrapperIfPresent( spimData );
 
+		if ( ownsImageLoader && seq.getImgLoader() instanceof Hdf5ImageLoader )
+		{
+			final Hdf5ImageLoader loader = ( Hdf5ImageLoader ) seq.getImgLoader();
+			bdv.viewerFrame.addWindowListener( closeHdf5OnWindowClosed( bdv.viewer::stop, loader ) );
+		}
+
 		bdv.viewerFrame.setVisible( true );
 		InitializeViewerState.initTransform( bdv.viewer );
 		return bdv;
 	}
 
+	private static WindowAdapter closeHdf5OnWindowClosed( final Runnable stopRendering, final Hdf5ImageLoader loader )
+	{
+		return new WindowAdapter()
+		{
+			private boolean renderingStopped;
+
+			@Override
+			public void windowClosing( final WindowEvent e )
+			{
+				// ViewerFrame stops rendering before this listener is called.
+				renderingStopped = true;
+			}
+
+			@Override
+			public void windowClosed( final WindowEvent e )
+			{
+				try
+				{
+					if ( !renderingStopped )
+						stopRendering.run();
+				}
+				finally
+				{
+					loader.close();
+				}
+			}
+		};
+	}
+
 	public static BigDataViewer open( final String xmlFilename, final String windowTitle, final ProgressWriter progressWriter, final ViewerOptions options ) throws SpimDataException
 	{
 		final SpimDataMinimal spimData = new XmlIoSpimDataMinimal().load( xmlFilename );
-		final BigDataViewer bdv = open( spimData, windowTitle, progressWriter, options );
+		final BigDataViewer bdv = open( spimData, windowTitle, progressWriter, options, true );
 		if ( !bdv.tryLoadSettings( xmlFilename ) )
 			InitializeViewerState.initBrightness( 0.001, 0.999, bdv.viewerFrame );
 		return bdv;
