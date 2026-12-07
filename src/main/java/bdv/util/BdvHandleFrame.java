@@ -32,6 +32,7 @@ import bdv.ui.UIUtils;
 import bdv.ui.appearance.AppearanceManager;
 import bdv.ui.keymap.KeymapManager;
 import bdv.viewer.ViewerStateChange;
+import java.awt.Point;
 import java.awt.event.WindowEvent;
 import java.util.ArrayList;
 import java.util.List;
@@ -143,7 +144,11 @@ public class BdvHandleFrame extends BdvHandle
 		} );
 
 		viewer.setDisplayMode( DisplayMode.FUSED );
-		bdv.getViewerFrame().setVisible( true );
+		final ViewerFrame frame = bdv.getViewerFrame();
+		final Point position = bdvOptions.values.getFramePosition();
+		if ( position != null )
+			frame.setLocation( position );
+		frame.setVisible( true );
 
 		final boolean initTransform = !sources.isEmpty();
 		return initTransform;
