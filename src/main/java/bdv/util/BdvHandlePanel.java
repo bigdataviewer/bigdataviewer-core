@@ -105,6 +105,7 @@ public class BdvHandlePanel extends BdvHandle
 		cacheControls = new CacheControls();
 
 		viewer = new ViewerPanel( new ArrayList<>(), 1, cacheControls, options.values.getViewerOptions() );
+		registerViewer();
 		if ( !options.values.hasPreferredSize() )
 			viewer.getDisplay().setPreferredSize( null );
 		viewer.getDisplay().addComponentListener( new ComponentAdapter()
