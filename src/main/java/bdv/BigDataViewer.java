@@ -73,6 +73,7 @@ import org.scijava.ui.behaviour.io.InputTriggerConfig;
 import org.scijava.ui.behaviour.io.yaml.YamlConfigIO;
 
 import bdv.cache.CacheControl;
+import bdv.cache.CacheControl.CacheControls;
 import bdv.export.ProgressWriter;
 import bdv.export.ProgressWriterConsole;
 import bdv.spimdata.SpimDataMinimal;
@@ -110,6 +111,10 @@ import org.scijava.ui.behaviour.util.Actions;
 public class BigDataViewer
 {
 	public static String configDir = ProjectDirectories.from( "sc", "fiji", "bigdataviewer" ).configDir;
+
+	private final ViewerOptions.Values optionValues;
+
+	private final CacheControls cacheControls;
 
 	protected final ViewerFrame viewerFrame;
 
@@ -351,17 +356,26 @@ public class BigDataViewer
 			final ProgressWriter progressWriter,
 			final ViewerOptions options )
 	{
-		final KeymapManager optionsKeymapManager = options.values.getKeymapManager();
-		final AppearanceManager optionsAppearanceManager = options.values.getAppearanceManager();
+		optionValues = options.values;
+		final KeymapManager optionsKeymapManager = optionValues.getKeymapManager();
+		final AppearanceManager optionsAppearanceManager = optionValues.getAppearanceManager();
 		keymapManager = optionsKeymapManager != null ? optionsKeymapManager : new KeymapManager( configDir );
 		appearanceManager = optionsAppearanceManager != null ? optionsAppearanceManager : new AppearanceManager( configDir );
 
-		InputTriggerConfig inputTriggerConfig = options.values.getInputTriggerConfig();
+		InputTriggerConfig inputTriggerConfig = optionValues.getInputTriggerConfig();
 		final Keymap keymap = this.keymapManager.getForwardSelectedKeymap();
 		if ( inputTriggerConfig == null )
 			inputTriggerConfig = keymap.getConfig();
 
-		viewerFrame = new ViewerFrame( sources, numTimepoints, cache, keymapManager, appearanceManager, options.inputTriggerConfig( inputTriggerConfig ) );
+		if ( cache instanceof CacheControls )
+			cacheControls = ( ( CacheControls ) cache );
+		else
+		{
+			cacheControls = new CacheControls();
+			cacheControls.addCacheControl( cache );
+		}
+
+		viewerFrame = new ViewerFrame( sources, numTimepoints, cacheControls, keymapManager, appearanceManager, options.inputTriggerConfig( inputTriggerConfig ) );
 		if ( windowTitle != null )
 			viewerFrame.setTitle( windowTitle );
 		viewer = viewerFrame.getViewerPanel();
@@ -448,7 +462,7 @@ public class BigDataViewer
 
 		final Actions navigationActions = new Actions( inputTriggerConfig, "bdv", "navigation" );
 		navigationActions.install( viewerFrame.getKeybindings(), "navigation" );
-		NavigationActions.install( navigationActions, viewer, options.values.is2D() );
+		NavigationActions.install( navigationActions, viewer, optionValues.is2D() );
 
 		final Actions bdvActions = new Actions( inputTriggerConfig, "bdv" );
 		bdvActions.install( viewerFrame.getKeybindings(), "bdv" );
@@ -583,6 +597,26 @@ public class BigDataViewer
 	public ConverterSetups getConverterSetups()
 	{
 		return viewerFrame.getConverterSetups();
+	}
+
+	/**
+	 * Get the {@link CacheControls} of this viewer. When adding a new source,
+	 * its {@link CacheControl} can be added to the {@code CacheControls} to
+	 * receive {@link CacheControl#prepareNextFrame()} from this viewer.
+	 *
+	 * @return the {@code CacheControls} of this viewer
+	 */
+	public CacheControls getCacheControls()
+	{
+		return cacheControls;
+	}
+
+	/**
+	 * @return the {@link ViewerOptions.Values options} this viewer was constructed with.
+	 */
+	public ViewerOptions.Values getViewerOptions()
+	{
+		return optionValues;
 	}
 
 	/**

@@ -33,7 +33,6 @@ import bdv.ui.appearance.AppearanceManager;
 import bdv.ui.keymap.KeymapManager;
 import bdv.viewer.ViewerStateChange;
 import java.awt.event.WindowEvent;
-import java.util.ArrayList;
 import java.util.List;
 
 import org.scijava.ui.behaviour.io.InputTriggerConfig;
@@ -64,6 +63,17 @@ public class BdvHandleFrame extends BdvHandle
 		bdv = null;
 		cacheControls = new CacheControls();
 		UIUtils.installFlatLafInfos();
+	}
+
+	/**
+	 * Create a new {@link BdvHandleFrame} around an existing {@code BigDataViewer}.
+	 */
+	public BdvHandleFrame( final BigDataViewer bdv )
+	{
+		super( options( bdv ) );
+		frameTitle = bdv.getViewerFrame().getTitle();
+		this.bdv = bdv;
+		cacheControls = bdv.getCacheControls();
 	}
 
 	public BigDataViewer getBigDataViewer()
@@ -123,8 +133,8 @@ public class BdvHandleFrame extends BdvHandle
 		final ViewerOptions viewerOptions = bdvOptions.values.getViewerOptions();
 		final InputTriggerConfig inputTriggerConfig = BigDataViewer.getInputTriggerConfig( viewerOptions );
 		bdv = new BigDataViewer(
-				new ArrayList<>( converterSetups ),
-				new ArrayList<>( sources ),
+				( List< ConverterSetup > ) converterSetups,
+				( List< SourceAndConverter< ? > > ) sources,
 				null,
 				numTimepoints,
 				cacheControls,
@@ -147,5 +157,23 @@ public class BdvHandleFrame extends BdvHandle
 
 		final boolean initTransform = !sources.isEmpty();
 		return initTransform;
+	}
+
+	private static BdvOptions options( final BigDataViewer bdv )
+	{
+		final ViewerOptions.Values values = bdv.getViewerOptions();
+		return new BdvOptions()
+				.preferredSize( values.getWidth(), values.getHeight() )
+				.screenScales( values.getScreenScales() )
+				.targetRenderNanos( values.getTargetRenderNanos() )
+				.numRenderingThreads( values.getNumRenderingThreads() )
+				.numSourceGroups( values.getNumSourceGroups() )
+				.is2D( values.is2D() )
+				.transformEventHandlerFactory( values.getTransformEventHandlerFactory() )
+				.accumulateProjectorFactory( values.getAccumulateProjectorFactory() )
+				.inputTriggerConfig( values.getInputTriggerConfig() )
+				.keymapManager( values.getKeymapManager() )
+				.appearanceManager( values.getAppearanceManager() )
+				.frameTitle( bdv.getViewerFrame().getTitle() );
 	}
 }

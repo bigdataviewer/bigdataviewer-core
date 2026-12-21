@@ -237,15 +237,24 @@ public class BdvOptions
 
 	/**
 	 * Set up the BigDataViewer for 2D navigation.
-	 *
-	 * TODO: add more detailed explanation
-	 *
-	 * @return
+	 * <p>
+	 * This sets the {@link #transformEventHandlerFactory} to {@link TransformEventHandler2D TransformEventHandler2D::new}.
 	 */
 	public BdvOptions is2D()
 	{
-		values.is2D = true;
-		transformEventHandlerFactory( TransformEventHandler2D::new );
+		return is2D( true );
+	}
+
+	/**
+	 * Set up the BigDataViewer for 2D navigation ({@code is2D==true} or 3D navigation ({@code is2D==false}).
+	 * <p>
+	 * This sets the {@link #transformEventHandlerFactory} to {@link TransformEventHandler2D TransformEventHandler2D::new}
+	 * or {@link TransformEventHandler3D TransformEventHandler3D::new}.
+	 */
+	public BdvOptions is2D( final boolean is2D )
+	{
+		values.is2D = is2D;
+		transformEventHandlerFactory( is2D ? TransformEventHandler2D::new : TransformEventHandler3D::new);
 		return this;
 	}
 
