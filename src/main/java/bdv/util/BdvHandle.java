@@ -32,6 +32,7 @@ import bdv.ui.CardPanel;
 import bdv.ui.appearance.AppearanceManager;
 import bdv.ui.keymap.KeymapManager;
 import bdv.ui.splitpanel.SplitPanel;
+import bdv.viewer.AbstractViewerPanel;
 import bdv.viewer.ConverterSetups;
 import bdv.viewer.ViewerStateChangeListener;
 import java.util.ArrayList;
@@ -149,6 +150,25 @@ public abstract class BdvHandle implements Bdv
 			setupAssignments = null;
 			cacheControls = null;
 		}
+	}
+
+	private static final String VIEWER_OWNER_KEY = BdvHandle.class.getName();
+
+	/**
+	 * @return the BdvHandle owning {@code viewerPanel}, or {@code null} if the
+	 * panel is not owned by a BdvHandle.
+	 */
+	public static BdvHandle of( final AbstractViewerPanel viewerPanel )
+	{
+		return ( BdvHandle ) viewerPanel.getClientProperty( VIEWER_OWNER_KEY );
+	}
+
+	/**
+	 * Marks {@link #viewer} as owned by this handle. Call right after assigning it.
+	 */
+	protected void registerViewer()
+	{
+		viewer.putClientProperty( VIEWER_OWNER_KEY, this );
 	}
 
 	public abstract ManualTransformationEditor getManualTransformEditor();

@@ -31,6 +31,7 @@ package bdv.util;
 import bdv.ui.UIUtils;
 import bdv.ui.appearance.AppearanceManager;
 import bdv.ui.keymap.KeymapManager;
+import bdv.viewer.AbstractViewerPanel;
 import bdv.viewer.ViewerStateChange;
 import java.awt.event.WindowEvent;
 import java.util.List;
@@ -54,12 +55,9 @@ public class BdvHandleFrame extends BdvHandle
 {
 	private BigDataViewer bdv;
 
-	private final String frameTitle;
-
 	BdvHandleFrame( final BdvOptions options )
 	{
 		super( options );
-		frameTitle = options.values.getFrameTitle();
 		bdv = null;
 		cacheControls = new CacheControls();
 		UIUtils.installFlatLafInfos();
@@ -67,12 +65,16 @@ public class BdvHandleFrame extends BdvHandle
 
 	/**
 	 * Create a new {@link BdvHandleFrame} around an existing {@code BigDataViewer}.
+	 * <p>
+	 * This will register the new {@code BdvHandleFrame} with the {@code
+	 * ViewerPanel} of {@code bdv} (see {@link BdvHandle#of(AbstractViewerPanel)}),
+	 * and replace an existing registered {@code BdvHandle}. (Use only if this
+	 * is intentional.)
 	 */
 	public BdvHandleFrame( final BigDataViewer bdv )
 	{
 		super( options( bdv ) );
-		frameTitle = bdv.getViewerFrame().getTitle();
-		this.bdv = bdv;
+		setBdv( bdv );
 		cacheControls = bdv.getCacheControls();
 	}
 
@@ -132,7 +134,8 @@ public class BdvHandleFrame extends BdvHandle
 		final ProgressWriter progressWriter = new ProgressWriterConsole();
 		final ViewerOptions viewerOptions = bdvOptions.values.getViewerOptions();
 		final InputTriggerConfig inputTriggerConfig = BigDataViewer.getInputTriggerConfig( viewerOptions );
-		bdv = new BigDataViewer(
+		final String frameTitle = bdvOptions.values.getFrameTitle();
+		final BigDataViewer bdv = new BigDataViewer(
 				( List< ConverterSetup > ) converterSetups,
 				( List< SourceAndConverter< ? > > ) sources,
 				null,
@@ -141,10 +144,7 @@ public class BdvHandleFrame extends BdvHandle
 				frameTitle,
 				progressWriter,
 				viewerOptions.inputTriggerConfig( inputTriggerConfig ) );
-		viewer = bdv.getViewer();
-		cards = bdv.getViewerFrame().getCardPanel();
-		splitPanel = bdv.getViewerFrame().getSplitPanel();
-		setupAssignments = bdv.getSetupAssignments();
+		setBdv( bdv );
 
 		// this triggers repaint when PlaceHolderSources are toggled
 		viewer.state().changeListeners().add( change -> {
@@ -157,6 +157,16 @@ public class BdvHandleFrame extends BdvHandle
 
 		final boolean initTransform = !sources.isEmpty();
 		return initTransform;
+	}
+
+	private void setBdv( final BigDataViewer bdv )
+	{
+		this.bdv = bdv;
+		viewer = bdv.getViewer();
+		registerViewer();
+		cards = bdv.getViewerFrame().getCardPanel();
+		splitPanel = bdv.getViewerFrame().getSplitPanel();
+		setupAssignments = bdv.getSetupAssignments();
 	}
 
 	private static BdvOptions options( final BigDataViewer bdv )
