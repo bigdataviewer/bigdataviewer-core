@@ -3,6 +3,7 @@ package bdv.tools.links;
 import static bdv.tools.JsonUtils.asObject;
 import static bdv.tools.JsonUtils.asString;
 import static bdv.tools.JsonUtils.getDouble;
+import static bdv.tools.JsonUtils.getIntOrDefault;
 import static bdv.tools.JsonUtils.getMemberOptional;
 import static bdv.tools.JsonUtils.getString;
 
@@ -33,13 +34,14 @@ class JsonAdapters
 				final JsonDeserializationContext context )
 		{
 			final JsonObject obj = asObject( json );
+			final int id = getIntOrDefault( obj, "id", 0 );
 			final boolean hasColor = getMemberOptional( obj, "color" ) != null;
 			final int color = hasColor ? ( int ) Long.parseLong( getString( obj, "color" ), 16 ) : -1;
 			final double min = getDouble( obj, "min" );
 			final double max = getDouble( obj, "max" );
 			final double minBound = getDouble( obj, "minBound" );
 			final double maxBound = getDouble( obj, "maxBound" );
-			return new BdvPropertiesV0.SourceConverterConfig( hasColor, color, min, max, minBound, maxBound );
+			return new BdvPropertiesV0.SourceConverterConfig( id, hasColor, color, min, max, minBound, maxBound );
 		}
 
 		@Override
@@ -49,6 +51,7 @@ class JsonAdapters
 				final JsonSerializationContext context )
 		{
 			final JsonObject obj = new JsonObject();
+			obj.addProperty( "id", src.id );
 			if ( src.hasColor )
 				obj.addProperty( "color", String.format( "%08x", src.color ) );
 			obj.addProperty( "min", src.min );

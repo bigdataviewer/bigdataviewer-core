@@ -175,6 +175,7 @@ public class Links
 			final int[] sourceMapping = getSourceMapping(
 					pasteSettings.sourceMatchingMethod(),
 					properties.sourceSpecs(),
+					properties.converterConfigs(),
 					state, converterSetups, resources );
 
 			// When loading sources from the link, also extend the number of timepoints
@@ -236,23 +237,32 @@ public class Links
 	 * <p>
 	 * If {@code method == BY_SPEC_LOAD_MISSING}, try to load initially unmatched specs as new sources into {@code ViewerState}.
 	 *
-	 * @param method how to match specs to sources
-	 * @param specs list of {@code ResourceSpec} to match
-	 * @param state the ViewerState containing the sources
-	 * @param converterSetups if unmatched sources are loaded, create {@code ConverterSetup} for each newly loaded source here
-	 * @param resources the ResourceManager that provides {@code SourceAndConverter} for a {@code ResourceSpec}
+	 * @param method
+	 * 		how to match specs to sources
+	 * @param specs
+	 * 		list of {@code ResourceSpec} to match
+	 * @param converterConfigs
+	 * 		list of {@code SourceConverterConfig} (index corresponds to {@code specs}) that provides the setupId for newly loaded sources
+	 * @param state
+	 * 		the ViewerState containing the sources
+	 * @param converterSetups
+	 * 		if unmatched sources are loaded, create {@code ConverterSetup} for each newly loaded source here
+	 * @param resources
+	 * 		the ResourceManager that provides {@code SourceAndConverter} for a {@code ResourceSpec}
+	 *
 	 * @return a mapping from index in {@code specs} to index in {@code state.getSources()}
 	 */
 	private static int[] getSourceMapping(
 			final PasteSettings.SourceMatchingMethod method,
 			final List< ResourceSpec< ? > > specs,
+			final List< SourceConverterConfig > converterConfigs,
 			final ViewerState state,
 			final ConverterSetups converterSetups,
 			final ResourceManager resources )
 	{
 		final int[] sourceMapping = matchSources( method, specs, state.getSources(), resources );
 		if ( method == BY_SPEC_LOAD_MISSING )
-			loadUnmatchedSources( sourceMapping, specs, state, converterSetups, resources );
+			loadUnmatchedSources( sourceMapping, specs, converterConfigs, state, converterSetups, resources );
 		return sourceMapping;
 	}
 
@@ -284,6 +294,7 @@ public class Links
 	private static void loadUnmatchedSources(
 			final int[] sourceMapping,
 			final List< ResourceSpec< ? > > specs,
+			final List< SourceConverterConfig > converterConfigs,
 			final ViewerState state,
 			final ConverterSetups converterSetups,
 			final ResourceManager resources )
@@ -297,7 +308,9 @@ public class Links
 				{
 					final SourceAndConverter< ? > soc = resources.
 							getOrCreateResource( spec );
-					final ConverterSetup setup = createConverterSetup( soc, 0 );
+					final SourceConverterConfig config = converterConfigs.get( i );
+					final int setupId = config == null ? 0 : config.id();
+					final ConverterSetup setup = createConverterSetup( soc, setupId );
 					converterSetups.put( soc, setup );
 					state.addSource( soc );
 					sourceMapping[ i ] = state.getSources().indexOf( soc );

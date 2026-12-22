@@ -176,6 +176,7 @@ class BdvPropertiesV0
 		for ( SourceAndConverter< ? > soc : sources )
 		{
 			final ConverterSetup setup = converterSetups.getConverterSetup( soc );
+			final int id = setup.getSetupId();
 			final boolean hasColor = setup.supportsColor();
 			final int color = hasColor ? setup.getColor().get() : 0;
 			final double min = setup.getDisplayRangeMin();
@@ -183,7 +184,7 @@ class BdvPropertiesV0
 			final Bounds bounds = converterSetups.getBounds().getBounds( setup );
 			final double minBound = bounds.getMinBound();
 			final double maxBound = bounds.getMaxBound();
-			configs.add( new SourceConverterConfig( hasColor, color, min, max, minBound, maxBound ) );
+			configs.add( new SourceConverterConfig( id, hasColor, color, min, max, minBound, maxBound ) );
 		}
 		return configs;
 	}
@@ -306,6 +307,7 @@ class BdvPropertiesV0
 
 	public static class SourceConverterConfig
 	{
+		final int id;
 		final boolean hasColor;
 		final int color;
 		final double min;
@@ -313,14 +315,19 @@ class BdvPropertiesV0
 		final double minBound;
 		final double maxBound;
 
-		public SourceConverterConfig( final boolean hasColor, final int color, final double min, final double max, final double minBound, final double maxBound )
+		public SourceConverterConfig( final int id, final boolean hasColor, final int color, final double min, final double max, final double minBound, final double maxBound )
 		{
+			this.id = id;
 			this.hasColor = hasColor;
 			this.color = color;
 			this.min = min;
 			this.max = max;
 			this.minBound = minBound;
 			this.maxBound = maxBound;
+		}
+
+		public int id() {
+			return id;
 		}
 
 		public double rangeMin() {
@@ -343,7 +350,8 @@ class BdvPropertiesV0
 		public String toString()
 		{
 			return "SourceConverterConfig{" +
-					"hasColor=" + hasColor +
+					"id=" + id +
+					", hasColor=" + hasColor +
 					", color=" + String.format("#%08x", color) +
 					", min=" + min +
 					", max=" + max +

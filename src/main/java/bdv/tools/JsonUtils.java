@@ -483,6 +483,19 @@ public class JsonUtils
 	}
 
 	/**
+	 * Returns the attribute {@code key} of {@code obj} as an {@code int}, or
+	 * {@code defaultValue} if the attribute is missing or {@code null}.
+	 *
+	 * @throws JsonParseException
+	 * 		if the attribute is not a number that can be represented exactly as {@code int}
+	 */
+	public static int getIntOrDefault( final JsonObject obj, final String key, final int defaultValue ) throws JsonParseException
+	{
+		final JsonElement element = getMemberOptional( obj, key );
+		return element == null ? defaultValue : asInt( element );
+	}
+
+	/**
 	 * Returns {@code json} as a {@code double}.
 	 *
 	 * @throws JsonParseException
