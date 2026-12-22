@@ -33,6 +33,7 @@ import bdv.KeyConfigContexts;
 import bdv.TransformEventHandler2D;
 import bdv.TransformEventHandler3D;
 import bdv.tools.CloseWindowActions;
+import bdv.tools.links.LinkActions;
 import bdv.viewer.NavigationActions;
 import java.io.File;
 import java.io.IOException;
@@ -78,6 +79,7 @@ class DumpInputConfig
 		builder.addManually( new CloseWindowActions.Descriptions(), KeyConfigContexts.BIGDATAVIEWER );
 		builder.addManually( new TransformEventHandler3D.Descriptions(), KeyConfigContexts.BIGDATAVIEWER );
 		builder.addManually( new TransformEventHandler2D.Descriptions(), KeyConfigContexts.BIGDATAVIEWER );
+		builder.addManually( new LinkActions.Descriptions(), KeyConfigContexts.BIGDATAVIEWER );
 
 		builder.verifyManuallyAdded(); // TODO: It should be possible to filter by Scope here
 
